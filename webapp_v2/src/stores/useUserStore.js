@@ -26,6 +26,8 @@ export const useUserStore = create((set, get) => ({
   disableClipboard: false,
   gatewayVersion: null,
   featureFlags: {},
+  hasRedactCredentials: false,
+  redactProvider: null,
   loading: false,
 
   setUser: (user) => set({ user, isAdmin: !!user?.is_admin, isSelfHosted: user?.tenancy_type === 'selfhosted' }),
@@ -36,14 +38,22 @@ export const useUserStore = create((set, get) => ({
     const analyticsMode = serverInfo?.analytics_mode || 'anonymous'
     const disableClipboard = !!serverInfo?.disable_clipboard_copy_cut
     const featureFlags = serverInfo?.feature_flags || {}
-    set({ isFreeLicense, gatewayVersion: serverInfo?.version || null, analyticsTracking, analyticsMode, disableClipboard, featureFlags })
+    set({
+      isFreeLicense,
+      gatewayVersion: serverInfo?.version || null,
+      analyticsTracking,
+      disableClipboard,
+      featureFlags,
+      hasRedactCredentials: !!serverInfo?.has_redact_credentials,
+      redactProvider: serverInfo?.redact_provider || null,
+    })
   },
   setFeatureFlags: (flags) => set({ featureFlags: flags }),
   isFeatureFlagEnabled: (name) => !!get().featureFlags?.[name],
   setLoading: (loading) => set({ loading }),
   clear: () => {
     if (window.Intercom) window.Intercom('shutdown')
-    set({ user: null, isAdmin: false, isSelfHosted: false, isFreeLicense: true, analyticsTracking: false, analyticsMode: 'anonymous', disableClipboard: false, gatewayVersion: null, featureFlags: {} })
+    set({ user: null, isAdmin: false, isSelfHosted: false, isFreeLicense: true, analyticsTracking: false, disableClipboard: false, gatewayVersion: null, featureFlags: {}, hasRedactCredentials: false, redactProvider: null })
   },
 
   initIntercom: (user) => {
